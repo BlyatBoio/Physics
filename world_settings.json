@@ -1,0 +1,11 @@
+{
+  "width": 1200,
+  "height": 800,
+  "doGravity": true,
+  "gravityStrength": 1,
+  "doAirResistance": true,
+  "airDensity": 1.225,
+  "edgeBehaviour": "wall",
+  "gridSegmentsX": 5,
+  "gridSegmentsY": 5
+}
