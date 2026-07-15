@@ -33,8 +33,6 @@ public class App {
     static long lastFPSCheck = System.nanoTime();
     static long currentFPSCheck = System.nanoTime();
 
-    static boolean showKeybindMenu = true;
-
     public static void main(String[] args) throws Exception {
         // ensure screen size matches the values loaded from world_settings.json
         screenWidth = (int) physicsWorld.bounds.w;
