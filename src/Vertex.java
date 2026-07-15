@@ -1,66 +1,46 @@
 import java.util.ArrayList;
 
 public class Vertex {
+    // position & motion
     private float x;
     private float y;
+    private float previousX;
+    private float previousY;
     private Vec velocity;
     private Vec acceleration;
-    private boolean isLocked;
-    private final float mass;
-    private boolean doesCollisions = true;
     private Vec totalAppliedForce = new Vec(0, 0);
+
+    private final float mass;
+
+    // behaviour
+    private boolean isLocked;
+    private boolean doesCollisions = true;
+
+    // colision grid
+    public static ArrayList<ArrayList<ArrayList<Vertex>>> colisionGrid = new ArrayList<>();
     public int colGridX = 0;
     public int colGridY = 0;
+
+    // all vertecies
     public static ArrayList<Vertex> vertecies = new ArrayList<>();
-    public static ArrayList<ArrayList<ArrayList<Vertex>>> colisionGrid = new ArrayList<>();
 
     public Vertex(float x, float y, float mass, boolean isLocked){
-        this.x = x;
-        this.y = y;
-        this.mass = mass;
-        this.velocity = new Vec(0, 0);
-        this.acceleration = new Vec(0, 0);
-        this.isLocked = isLocked;
-        this.doesCollisions = true;
-        vertecies.add(this);
-        this.registerToGrid();
+        this(x, y, new Vec(0, 0), new Vec(0, 0), mass, isLocked);
     }
     public Vertex(float x, float y, float xVelocity, float yVelocity, float mass, boolean isLocked){
-        this.x = x;
-        this.y = y;
-        this.mass = mass;
-        this.velocity = new Vec(xVelocity, yVelocity);
-        this.acceleration = new Vec(0, 0);
-        this.isLocked = isLocked;
-        this.doesCollisions = true;
-        vertecies.add(this);
-        this.registerToGrid();
+        this(x, y, new Vec(xVelocity, yVelocity), new Vec(0, 0), mass, isLocked);
     }
     public Vertex(float x, float y, Vec velocity, float mass, boolean isLocked){
-        this.x = x;
-        this.y = y;
-        this.mass = mass;
-        this.velocity = velocity;
-        this.acceleration = new Vec(0, 0);
-        this.isLocked = isLocked;
-        this.doesCollisions = true;
-        vertecies.add(this);
-        this.registerToGrid();
+        this(x, y, velocity, new Vec(0, 0), mass, isLocked);
     }
     public Vertex(float x, float y, float xVelocity, float yVelocity, float xAcceleration, float yAcceleration, float mass, boolean isLocked){
-        this.x = x;
-        this.y = y;
-        this.mass = mass;
-        this.velocity = new Vec(xVelocity, yVelocity);
-        this.acceleration = new Vec(xAcceleration, yAcceleration);
-        this.isLocked = isLocked;
-        this.doesCollisions = true;
-        vertecies.add(this);
-        this.registerToGrid();
+        this(x, y, new Vec(xVelocity, yVelocity), new Vec(xAcceleration, yAcceleration), mass, isLocked);
     }
     public Vertex(float x, float y, Vec velocity, Vec acceleration, float mass, boolean isLocked){
         this.x = x;
         this.y = y;
+        this.previousX = x;
+        this.previousY = y;
         this.mass = mass;
         this.velocity = velocity;
         this.acceleration = acceleration;
@@ -72,7 +52,7 @@ public class Vertex {
 
     private void registerToGrid() {
         try {
-            if (Vertex.colisionGrid != null && Vertex.colisionGrid.size() > 0 && PhysicsWorld.cellW > 0 && PhysicsWorld.cellH > 0) {
+            if (Vertex.colisionGrid != null && !Vertex.colisionGrid.isEmpty() && PhysicsWorld.cellW > 0 && PhysicsWorld.cellH > 0) {
                 int newColX = (int) Math.floor(this.x / PhysicsWorld.cellW);
                 int newColY = (int) Math.floor(this.y / PhysicsWorld.cellH);
 
@@ -110,6 +90,12 @@ public class Vertex {
     }
     public float getY(){
         return this.y;
+    }
+    public float getPreviousX(){
+        return this.previousX;
+    }
+    public float getPreviousY(){
+        return this.previousY;
     }
     public void setY(float y){
         this.y = y;
@@ -269,6 +255,9 @@ public class Vertex {
     }
 
     public void update(float timeStep){
+        this.previousX = this.x;
+        this.previousY = this.y;
+
         float effectiveMass = Math.max(this.mass, 0.0001f);
         Vec netAcceleration = totalAppliedForce.scalarDiv(effectiveMass);
 
